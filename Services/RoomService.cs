@@ -43,6 +43,22 @@ public class RoomService : IRoomService
     {
         var query = _db.Rooms.AsNoTracking().Where(r => r.IsActive);
 
+        var pendingCheckInRoomIds = _db.ReservationRooms.AsNoTracking()
+            .Where(rr => rr.RoomId != null
+                && rr.Reservation.Status == ReservationStatus.Confirmed)
+            .Select(rr => rr.RoomId!.Value);
+
+        var activeRooms = _db.Rooms.AsNoTracking().Where(r => r.IsActive);
+        vm.TotalRooms = await activeRooms.CountAsync();
+        vm.PendingCheckInRooms = await activeRooms
+            .CountAsync(r => (r.Status == RoomStatus.Available && pendingCheckInRoomIds.Contains(r.Id))
+                || r.Status == RoomStatus.Reserved);
+        vm.AvailableRooms = await activeRooms
+            .CountAsync(r => r.Status == RoomStatus.Available && !pendingCheckInRoomIds.Contains(r.Id));
+        vm.OccupiedRooms = await activeRooms.CountAsync(r => r.Status == RoomStatus.Occupied);
+        vm.DirtyRooms = await activeRooms.CountAsync(r => r.Status == RoomStatus.Dirty);
+        vm.MaintenanceRooms = await activeRooms.CountAsync(r => r.Status == RoomStatus.Maintenance);
+
         if (!string.IsNullOrWhiteSpace(vm.Keyword))
         {
             var k = vm.Keyword.Trim();
@@ -61,7 +77,14 @@ public class RoomService : IRoomService
 
         if (vm.Status is not null)
         {
-            query = query.Where(r => r.Status == vm.Status);
+            query = vm.Status switch
+            {
+                RoomStatus.Available => query.Where(r => r.Status == RoomStatus.Available
+                    && !pendingCheckInRoomIds.Contains(r.Id)),
+                RoomStatus.Reserved => query.Where(r => r.Status == RoomStatus.Reserved
+                    || (r.Status == RoomStatus.Available && pendingCheckInRoomIds.Contains(r.Id))),
+                _ => query.Where(r => r.Status == vm.Status)
+            };
         }
 
         var projected = query
@@ -73,7 +96,9 @@ public class RoomService : IRoomService
                 Floor = r.Floor,
                 RoomTypeName = r.RoomType.Name,
                 PricePerNight = r.RoomType.BasePricePerNight,
-                Status = r.Status,
+                Status = r.Status == RoomStatus.Available && pendingCheckInRoomIds.Contains(r.Id)
+                    ? RoomStatus.Reserved
+                    : r.Status,
                 StatusNote = r.StatusNote,
                 IsActive = r.IsActive,
                 CurrentGuestName = r.Stays
@@ -277,13 +302,17 @@ public class RoomService : IRoomService
             return null;
         }
 
-        var allowed = AllowedTransitions.TryGetValue(room.Status, out var list) ? list : Array.Empty<RoomStatus>();
+        var pendingCheckIn = room.Status == RoomStatus.Available
+            && await _db.ReservationRooms.AsNoTracking().AnyAsync(rr => rr.RoomId == room.Id
+                && rr.Reservation.Status == ReservationStatus.Confirmed);
+        var effectiveStatus = pendingCheckIn ? RoomStatus.Reserved : room.Status;
+        var allowed = AllowedTransitions.TryGetValue(effectiveStatus, out var list) ? list : Array.Empty<RoomStatus>();
 
         return new RoomStatusFormViewModel
         {
             RoomId = room.Id,
             RoomNumber = room.RoomNumber,
-            CurrentStatus = room.Status,
+            CurrentStatus = effectiveStatus,
             NewStatus = allowed.FirstOrDefault(),
             AllowedStatuses = allowed
                 .Select(s => new SelectListItem
@@ -310,14 +339,18 @@ public class RoomService : IRoomService
         }
 
         // Kiểm tra lại ở server: giao diện chỉ liệt kê trạng thái hợp lệ, nhưng không được tin nó.
-        var allowed = AllowedTransitions.TryGetValue(room.Status, out var list) ? list : Array.Empty<RoomStatus>();
+        var pendingCheckIn = room.Status == RoomStatus.Available
+            && await _db.ReservationRooms.AsNoTracking().AnyAsync(rr => rr.RoomId == room.Id
+                && rr.Reservation.Status == ReservationStatus.Confirmed);
+        var effectiveStatus = pendingCheckIn ? RoomStatus.Reserved : room.Status;
+        var allowed = AllowedTransitions.TryGetValue(effectiveStatus, out var list) ? list : Array.Empty<RoomStatus>();
         if (!allowed.Contains(form.NewStatus))
         {
-            return room.Status == RoomStatus.Occupied
+            return effectiveStatus == RoomStatus.Occupied
                 ? ServiceResult.Fail(
                     "Phòng đang có khách. Trạng thái chỉ thay đổi qua check-out hoặc đổi phòng.")
                 : ServiceResult.Fail(
-                    $"Không thể chuyển từ \"{room.Status.ToDisplayName()}\" sang \"{form.NewStatus.ToDisplayName()}\".");
+                    $"Không thể chuyển từ \"{effectiveStatus.ToDisplayName()}\" sang \"{form.NewStatus.ToDisplayName()}\".");
         }
 
         if (RequiresReason(form.NewStatus) && string.IsNullOrWhiteSpace(form.Reason))
@@ -326,7 +359,7 @@ public class RoomService : IRoomService
                 $"Vui lòng nhập lý do khi chuyển sang \"{form.NewStatus.ToDisplayName()}\".", nameof(form.Reason));
         }
 
-        var oldStatus = room.Status;
+        var oldStatus = effectiveStatus;
         room.Status = form.NewStatus;
         room.StatusNote = RequiresReason(form.NewStatus) ? form.Reason?.Trim() : null;
 

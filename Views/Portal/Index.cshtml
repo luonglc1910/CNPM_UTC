@@ -191,10 +191,6 @@
 <h2 class="font-headline-lg text-headline-lg text-on-surface font-semibold">Hạng phòng &amp; Không gian lưu trú</h2>
 <p class="font-body-md text-body-md text-on-surface-variant mt-1">Nơi mỗi giác quan được nâng niu bằng những chất liệu tinh tuyển nhất.</p>
 </div>
-<a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg font-semibold text-primary hover:text-secondary transition-colors" data-path="phong-nghi" href="#">
-<span class="">Xem tất cả 48 phòng</span>
-<span class="material-symbols-outlined text-[18px]">east</span>
-</a>
 </div>
 <!-- 3 Prominent Room Cards -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
@@ -343,15 +339,33 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter">
 @foreach(var service in (ViewBag.Services as IEnumerable<HotelManagement.Web.Models.Entities.HotelService>) ?? Array.Empty<HotelManagement.Web.Models.Entities.HotelService>())
 {
+    string defaultImg = service.Category switch {
+        HotelManagement.Web.Models.ServiceCategory.FoodAndBeverage => "https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800&auto=format&fit=crop",
+        HotelManagement.Web.Models.ServiceCategory.Transport => "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?q=80&w=800&auto=format&fit=crop",
+        HotelManagement.Web.Models.ServiceCategory.Minibar => "https://images.unsplash.com/photo-1527661591475-527312dd65f5?q=80&w=800&auto=format&fit=crop",
+        _ => "https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=800&auto=format&fit=crop"
+    };
+    string imgUrl = string.IsNullOrEmpty(service.ImageUrl) ? defaultImg : service.ImageUrl;
+    string desc = string.IsNullOrEmpty(service.Description) ? $"Trải nghiệm dịch vụ {service.Name} cao cấp tại Aura Boutique Hotel & Resort với phong cách phục vụ chuyên nghiệp và tận tâm." : service.Description;
+
     <div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col group">
-        <div class="h-48 overflow-hidden">
-            <div class="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style="background-image: url('@(string.IsNullOrEmpty(service.ImageUrl) ? "https://placehold.co/600x400?text=Service" : service.ImageUrl)')"></div>
+        <div class="h-48 overflow-hidden relative">
+            <div class="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style="background-image: url('@imgUrl')"></div>
+            <span class="absolute top-3 right-3 bg-primary/80 backdrop-blur-sm text-surface-container-lowest font-label-sm text-label-sm px-2.5 py-1 rounded-full font-medium">
+                @service.UnitPrice.ToString("N0") ₫ / @service.Unit
+            </span>
         </div>
-        <div class="p-space-md flex flex-col flex-1">
-            <h4 class="font-headline-sm text-headline-sm font-semibold text-on-surface">@service.Name</h4>
-            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 mb-4 flex-1">
-                @service.Description
-            </p>
+        <div class="p-space-md flex flex-col flex-1 justify-between">
+            <div>
+                <h4 class="font-headline-sm text-headline-sm font-semibold text-on-surface">@service.Name</h4>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 leading-relaxed">
+                    @desc
+                </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-surface-variant/50 flex items-center justify-between">
+                <span class="font-label-sm text-label-sm text-secondary font-semibold uppercase tracking-wider">Aura Service</span>
+               
+            </div>
         </div>
     </div>
 }
@@ -371,50 +385,63 @@
 <h2 class="font-headline-lg text-headline-lg text-on-surface font-semibold">Từng khoảnh khắc kiến trúc tĩnh tại</h2>
 <p class="font-body-md text-body-md text-on-surface-variant mt-1">Một góc nhìn chân thực về sự giao hòa hoàn hảo giữa thiên nhiên và nghệ thuật bài trí.</p>
 </div>
-<!-- Curated Editorial Bento Grid -->
-<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-space-md">
-<!-- Big Card -->
-<div class="md:col-span-2 lg:col-span-2 md:row-span-2 rounded-xl overflow-hidden shadow-sm relative group h-[480px]">
-<div class="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-700" data-alt="Wide panoramic view of hotel exterior facade blending into oceanfront cliffs, lush tropical gardens, infinity pool terrace reflecting dusk sky with architectural warm downlights" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDPF3028cg_lvvBgtzoThJwfJWRo0qj03pC0pEKWr5p__6o3srO4Wf1sGpFkVUPAcwCffODcrUSWZjYKKAuH0oLwCFTq8tmtEBe7EWyAR_Tv9TENC63mm_nmAIRbnJ4p_CvfBswksbXkf2yHHSo72m-KB-4v6UMjsoBj9NMwJNmRMGzlKzpJb3d1dGpxuqtU-UOIswaZPfkVBXfDsRoHNvplFhqwrqdiWuA5NXxp-73DtNE4ClzIw')"></div>
-<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
-<div class="absolute bottom-4 left-4 text-surface-container-lowest">
-<span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary-fixed">Khuôn viên ngoài trời</span>
-<h4 class="font-headline-sm text-headline-sm font-semibold">Toàn cảnh khu nghỉ dưỡng nhìn từ bãi biển</h4>
-</div>
-</div>
-<!-- Small 1 -->
-<div class="rounded-xl overflow-hidden shadow-sm relative group h-[230px]">
-<div class="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-700" data-alt="Luxury boutique hotel cocktail bar with brass counter, rows of premium spirits, warm glowing ambient pendant lights, and attentive mixologist serving a crafted cocktail" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBG8SGMAv_h2X_H8t4D47Axe2w9GdmTe0IPFTvt_7XU0-WGGnbQ4oXPaQyT0KQJeJDlgFvTJinSRkUrozh3MO343guQk-ASWqUSQQIS0EBNmPYancHaBW3VMuRNLkpIQ4Xr7r0fI2iFyk076kuxwRtPVoOQAK6HGsGgFPWGAmlIWEUn733cawgVVwcyVbErnLs9zKXZp9VDtM6R5KvwCT3l8B82_6DPmz4ZBXxfMVg2iNPIxL2GEA')"></div>
-<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent opacity-60"></div>
-<div class="absolute bottom-3 left-3 text-surface-container-lowest">
-<h5 class="font-label-lg text-label-lg font-medium">Skyline Cocktail Lounge</h5>
-</div>
-</div>
-<!-- Small 2 -->
-<div class="rounded-xl overflow-hidden shadow-sm relative group h-[230px]">
-<div class="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-700" data-alt="Quiet tranquil spa treatment room with two massage beds adorned with fresh white orchids, warm bamboo dividers, stone diffuser emitting aromatic steam" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA1Ue-zaIWw8ItsnwKnOVH4N-N8YUcfPlk5rRVnOyzrze1P6Ocq_c7WRd6m5o_U9esV6MLxOFBjVmDIqD9174VZ2Ca9yb5otUo9W6XsyAIsIO-5m6rzyAoDbjl-VivCItGO93WC_7sXYUVVgpIDjqAHJ0dogBb4zPZG_op6iYwkqXYtVwyMRnibjVSfJea8jy-twfODCmajDm9qX9mwMxaeGGy-SzXtClgw7jWYIgIEEasNYKjcEg')"></div>
-<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent opacity-60"></div>
-<div class="absolute bottom-3 left-3 text-surface-container-lowest">
-<h5 class="font-label-lg text-label-lg font-medium">Phòng trị liệu Lotus Sanctuary</h5>
-</div>
-</div>
-<!-- Small 3 -->
-<div class="rounded-xl overflow-hidden shadow-sm relative group h-[230px]">
-<div class="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-700" data-alt="Close up architectural detail of custom brass door handles and dark natural oak woodwork in the resort corridor with soft wall-grazing warm lights" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC5V3C0xNj0g4gBR44A6fn7FwCG3P7uR9Jj5XufnEqC9nmmhNWgVhmwWb4iEeNNbXL6Nvk_4Ak45INhTB0WFQU5ApvlpkVhay5KsijWL1h3vcyDHWHCScEcshC2XbMhftQQKCj4AXQgiLQrDmnJwMXZN1cFW_jUHPGNtercJh4bn-opE1Qi5RHhl9IxBvh9jDOuK-We9XJSAdLtB72RN_3gxBjjnSOjlATtwTHTIKyrQ8Vo8bBO1g')"></div>
-<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent opacity-60"></div>
-<div class="absolute bottom-3 left-3 text-surface-container-lowest">
-<h5 class="font-label-lg text-label-lg font-medium">Chi tiết thủ công tinh xảo</h5>
-</div>
-</div>
-<!-- Small 4 -->
-<div class="rounded-xl overflow-hidden shadow-sm relative group h-[230px]">
-<div class="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-700" data-alt="Fine dining table set with white porcelain dinnerware, silver cutlery, polished crystal wine glasses, and freshly plucked lotus flowers centerpiece" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDydPQk8YZnmkTK4wZ0jcIPz7givIrKPBFraa-1zEXfyZ8oS7QbUZWgZmECMm2bJVd_X3plzBHCAH6BoxX1FDc4310n09qZjbHrnTgjjzHPSPgO0AsdWWHVxzpl6DoqcdwYPFpja7m7qWJQQx6ovcDhY5K94PGI6E7v3vjJ6mJfg-mwRKEvHSUs7btgaMtkAHTX6KHw3dAdVGMB2gyN7hgV5hPPSJkVW5x08AxX3v8hZzbMJPdvbA')"></div>
-<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent opacity-60"></div>
-<div class="absolute bottom-3 left-3 text-surface-container-lowest">
-<h5 class="font-label-lg text-label-lg font-medium">Ẩm thực The Brass Lantern</h5>
-</div>
-</div>
-</div>
+
+@{
+    var galleryList = (ViewBag.GalleryImages as IEnumerable<HotelManagement.Web.Models.Entities.HotelGalleryImage>)?.ToList() 
+                      ?? new List<HotelManagement.Web.Models.Entities.HotelGalleryImage>();
+    int totalCount = galleryList.Count;
+    int visibleCount = 5;
+    int remainingCount = totalCount > visibleCount ? (totalCount - (visibleCount - 1)) : 0;
+}
+
+@if (galleryList.Any())
+{
+    <!-- Curated Editorial Bento Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-space-md">
+        @for (int i = 0; i < Math.Min(totalCount, visibleCount); i++)
+        {
+            var img = galleryList[i];
+            string validUrl = (string.IsNullOrEmpty(img.ImageUrl) || img.ImageUrl.Contains("photo-1542314831-c6a420325142"))
+                ? "https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=800&auto=format&fit=crop" 
+                : img.ImageUrl;
+
+            bool isFirstBigCard = (i == 0);
+            bool isLastVisibleWithMore = (i == visibleCount - 1 && remainingCount > 0);
+            
+            string cardClasses = isFirstBigCard 
+                ? "md:col-span-2 lg:col-span-2 md:row-span-2 rounded-xl overflow-hidden shadow-sm relative group h-[480px] block" 
+                : "rounded-xl overflow-hidden shadow-sm relative group h-[230px] block";
+
+            <a href="@validUrl" data-fancybox="hotel-gallery" data-caption="@img.Title" class="@cardClasses">
+                <div class="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-700" style="background-image: url('@validUrl')"></div>
+                
+                @if (isLastVisibleWithMore)
+                {
+                    <!-- Dark Gray Overlay showing remaining photo count -->
+                    <div class="absolute inset-0 bg-slate-900/60 group-hover:bg-slate-900/75 backdrop-blur-[2px] transition-all flex flex-col items-center justify-center text-white">
+                        <span class="font-bold text-3xl md:text-4xl tracking-tight">+@remainingCount</span>
+                        <span class="text-xs uppercase font-medium tracking-wider text-slate-200 mt-1">Xem thêm ảnh</span>
+                    </div>
+                }
+            </a>
+        }
+    </div>
+
+    <!-- Hidden remaining images for Fancybox gallery viewing -->
+    @if (totalCount > visibleCount)
+    {
+        <div class="hidden">
+            @for (int i = visibleCount - 1; i < totalCount; i++)
+            {
+                var img = galleryList[i];
+                string validUrl = (string.IsNullOrEmpty(img.ImageUrl) || img.ImageUrl.Contains("photo-1542314831-c6a420325142"))
+                    ? "https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=800&auto=format&fit=crop" 
+                    : img.ImageUrl;
+                <a href="@validUrl" data-fancybox="hotel-gallery" data-caption="@img.Title"></a>
+            }
+        </div>
+    }
+}
 </section>
 <!-- 9. TESTIMONIALS -->
 <section class="w-full bg-surface-container-low py-space-xl">
@@ -542,18 +569,7 @@
 <span class="font-label-sm text-label-sm font-semibold text-primary">8 phút di chuyển</span>
 </div>
 </div>
-<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-2">
-<div class="font-label-md text-label-md uppercase tracking-wider text-outline font-semibold">Hỗ trợ đặt phòng trực tiếp</div>
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-secondary text-[20px]">call</span>
-<a class="font-headline-sm text-headline-sm font-bold text-primary hover:text-secondary transition-colors" href="tel:19006868">1900 6868</a>
-<span class="text-outline text-label-sm">/(+84) 24 3988 7766</span>
-</div>
-<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
-<span class="material-symbols-outlined text-secondary text-[18px]">mail</span>
-<span class="">reservations@auraboutique.com</span>
-</div>
-</div>
+
 </div>
 <!-- Right: Stylized Interactive Map Preview -->
 <div class="lg:col-span-7">
@@ -569,7 +585,6 @@
 </div>
 <div class="w-3 h-3 bg-primary-container rotate-45 -mt-1.5 shadow-md"></div>
 </div>
-<div class="absolute bottom-4 left-4 right-4 bg-surface-container-lowest/90 backdrop-blur-md p-space-md rounded-xl flex items-center justify-between shadow-lg">
 <div class="flex items-center gap-2.5">
 <span class="material-symbols-outlined text-secondary text-[24px]">pin_drop</span>
 <div>
@@ -598,11 +613,11 @@
         Đặt phòng trực tiếp ngay hôm nay để nhận mức giá ưu đãi tốt nhất được đảm bảo, kèm theo đồ uống chào mừng và dịch vụ hỗ trợ cá nhân hóa 24/7.
       </p>
 <div class="flex flex-wrap items-center justify-center gap-space-md">
-<a class="inline-flex items-center justify-center px- space-xl py-3.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim font-label-lg text-label-lg font-semibold tracking-wide shadow-lg transition-all" data-path="dat-phong" href="#">
+<a class="inline-flex items-center justify-center px-space-xl py-3.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim font-label-lg text-label-lg font-semibold tracking-wide shadow-lg transition-all" data-path="dat-phong" href="#">
 <span class="material-symbols-outlined text-[20px] mr-2">calendar_month</span>
 <span class="">Đặt phòng trực tuyến</span>
 </a>
-<a class="inline-flex items-center justify-center px- space-xl py-3.5 rounded-lg bg-surface-container-lowest/15 backdrop-blur-md text-surface-container-lowest hover:bg-surface-container-lowest/25 font-label-lg text-label-lg font-medium tracking-wide transition-all" href="tel:19006868">
+<a class="inline-flex items-center justify-center px-space-xl py-3.5 rounded-lg bg-surface-container-lowest/15 backdrop-blur-md text-surface-container-lowest hover:bg-surface-container-lowest/25 font-label-lg text-label-lg font-medium tracking-wide transition-all" href="tel:19006868">
 <span class="material-symbols-outlined text-[20px] mr-2 text-secondary-fixed">call</span>
 <span class="">Gọi tư vấn: 1900 6868</span>
 </a>
